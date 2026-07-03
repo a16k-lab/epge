@@ -1,0 +1,111 @@
+.fp-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.fp-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  padding: 0 4px;
+}
+
+.fp-header h2 {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.fp-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.fp-actions button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fp-actions button:hover {
+  color: var(--accent);
+}
+
+.fp-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 4px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fp-row:hover {
+  background: var(--bg-raised);
+}
+
+.fp-row input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.fp-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.fp-glyph {
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.fp-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fp-count {
+  flex-shrink: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-isolated {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.fp-isolated .fp-name {
+  white-space: normal;
+}
+
+.fp-reset {
+  width: 100%;
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.data-cache/
+
+# Generated dataset: rebuilt by `npm run data` and refreshed automatically
+# every 24 hours while the app is served.
+public/data/
+public/specs/
+public/specs.tmp/
+public/specs.old/
+
+*.log
+.DS_Store

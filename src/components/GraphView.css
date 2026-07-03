@@ -1,0 +1,102 @@
+.gv-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.gv-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.gv-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 5;
+}
+
+.gv-btn {
+  background: var(--bg-panel);
+}
+
+.gv-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: var(--text-dim);
+  font-size: 11px;
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 5;
+  user-select: none;
+}
+
+.gv-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: 280px;
+  padding: 6px 9px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.gv-tooltip-title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.gv-tooltip-status {
+  color: var(--text-dim);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.gv-note {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 6;
+  white-space: nowrap;
+}
+
+.gv-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  background: var(--bg);
+  z-index: 6;
+}
+
+.gv-busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 14, 20, 0.55);
+  color: var(--text-dim);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 7;
+}
