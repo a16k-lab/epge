@@ -475,18 +475,6 @@
   color: var(--border);
 }
 
-.lp-step-open {
-  margin-left: auto;
-  color: var(--accent);
-  font-weight: 600;
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-
-.lp-step-btn:hover .lp-step-open {
-  opacity: 1;
-}
-
 .lp-step-goal-tag {
   flex-shrink: 0;
   padding: 0 7px;

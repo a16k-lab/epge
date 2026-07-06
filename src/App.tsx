@@ -72,6 +72,7 @@ export default function App() {
 
   const readIds = useReadIds()
 
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [panelOpen, setPanelOpen] = useState(true)
   const [panelWidth, setPanelWidth] = useState(storedPanelWidth)
   const [panelDragging, setPanelDragging] = useState(false)
@@ -213,10 +214,12 @@ export default function App() {
       // A manual node/step selection clears any active guided track; tracks are
       // (re)activated only through handleSelectTrack.
       setSelectedTrackId(null)
-      if (origin !== 'tap') {
-        setRightTab('details')
-        setPanelOpen(true)
-      }
+      // Always surface the details/path panel for the selection rather than
+      // leaving the user on Ask. A canvas tap still respects a deliberately
+      // collapsed panel (it only switches the tab); search/link selections
+      // also reopen a collapsed panel.
+      setRightTab('details')
+      if (origin !== 'tap') setPanelOpen(true)
     }
   }
 
@@ -236,10 +239,11 @@ export default function App() {
     setSelectionNonce((n) => n + 1)
     if (key !== null) {
       setMode('authors')
-      if (origin !== 'tap') {
-        setRightTab('details')
-        setPanelOpen(true)
-      }
+      // Surface the Author panel for the selection instead of leaving the user
+      // on Ask; a canvas tap only switches the tab, other selections also
+      // reopen a collapsed panel.
+      setRightTab('details')
+      if (origin !== 'tap') setPanelOpen(true)
     }
   }
 
@@ -443,7 +447,7 @@ export default function App() {
         </div>
       </header>
       <div className="app-body">
-        <aside className="app-sidebar">
+        <aside className={sidebarOpen ? 'app-sidebar' : 'app-sidebar collapsed'}>
           {mode === 'proposals' && (
             <FilterPanel
               eips={eips}
@@ -563,6 +567,15 @@ export default function App() {
             </div>
           )}
         </aside>
+        <button
+          type="button"
+          className="sidebar-handle"
+          onClick={() => setSidebarOpen((open) => !open)}
+          aria-label={sidebarOpen ? 'Hide the controls panel' : 'Show the controls panel'}
+          title={sidebarOpen ? 'Hide controls' : 'Show controls'}
+        >
+          {sidebarOpen ? '⟨' : '⟩'}
+        </button>
         <main className="app-graph">
           <div
             className="graph-slot"
@@ -693,6 +706,7 @@ export default function App() {
                 learningIndex={learningIndex}
                 path={learnPath}
                 track={selectedTrack}
+                onSelect={(id) => handleSelectProposal(id)}
                 onOpenProposal={openProposalSpec}
               />
             )}

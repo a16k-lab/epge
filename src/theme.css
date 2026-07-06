@@ -110,16 +110,42 @@ pre {
 
 .app-body {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr) auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   flex: 1;
   min-height: 0;
 }
 
 .app-sidebar {
+  width: 250px;
   background: var(--bg-panel);
   border-right: 1px solid var(--border);
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 12px;
+  transition: width 0.18s ease;
+}
+
+.app-sidebar.collapsed {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-right-width: 0;
+}
+
+.sidebar-handle {
+  width: 20px;
+  background: var(--bg-panel);
+  border: none;
+  border-right: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sidebar-handle:hover {
+  color: var(--text);
+  background: var(--bg-raised);
 }
 
 .app-graph {

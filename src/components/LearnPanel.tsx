@@ -15,6 +15,8 @@ export interface LearnPanelProps {
   path: number[]
   /** Set when a curated track is active, otherwise null. */
   track: LearningTrack | null
+  /** Focuses a proposal within the Learn view (centers the tree, updates the path). */
+  onSelect: (id: number) => void
   /** Opens the actual proposal in the spec reader ("go into the proposal itself"). */
   onOpenProposal: (id: number) => void
 }
@@ -79,6 +81,7 @@ export default function LearnPanel({
   learningIndex,
   path,
   track,
+  onSelect,
   onOpenProposal,
 }: LearnPanelProps) {
   const byId = useMemo(() => new Map(eips.map((e) => [e.id, e])), [eips])
@@ -292,8 +295,8 @@ export default function LearnPanel({
                   <button
                     type="button"
                     className="lp-step-btn"
-                    title={`Open ${designationOf(step)}: ${step.title}`}
-                    onClick={() => onOpenProposal(step.id)}
+                    title={`Focus ${designationOf(step)}: ${step.title}`}
+                    onClick={() => onSelect(step.id)}
                   >
                     <span className="lp-step-body">
                       <span className="lp-step-top">
@@ -305,9 +308,6 @@ export default function LearnPanel({
                         <span className="lp-step-dot" style={{ background: color }} />
                         {info && <span className="lp-step-diff">{DIFFICULTY_LABELS[info.level]}</span>}
                         <span className="lp-step-status">{step.status}</span>
-                        <span className="lp-step-open" aria-hidden="true">
-                          Open ↗
-                        </span>
                       </span>
                     </span>
                   </button>
