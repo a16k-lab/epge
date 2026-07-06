@@ -10,12 +10,31 @@ cytoscape.use(fcose)
 export interface GraphViewProps {
   eips: Eip[]
   visibleIds: Set<number>
+  /**
+   * True only while Proposals is the visible mode. The instance stays mounted
+   * (display:none) across mode switches to preserve its pan/zoom, so re-center
+   * animations are gated on this to avoid panning a zero-size hidden viewport
+   * on selections made in other modes.
+   */
+  active: boolean
   selectedId: number | null
   /** Bumped on every selection so re-selecting the same id still re-centers. */
   selectionNonce: number
   highlightIds: Set<number>
+  /** Proposals the user has marked as read; drawn with a check badge. */
+  readIds: Set<number>
   onSelect: (id: number | null, origin?: 'tap') => void
 }
+
+// A small teal "read" check badge, drawn in the node's top-right corner.
+const READ_BADGE =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">' +
+      '<circle cx="10" cy="10" r="9" fill="#2dd4bf" stroke="#0b0e14" stroke-width="1.6"/>' +
+      '<path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#0b0e14" stroke-width="2.4" ' +
+      'stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  )
 
 // Tuned to spread the ~868-node graph wide: strong repulsion and long ideal
 // edges push clusters apart, near-zero gravity lets them occupy the canvas,
@@ -127,6 +146,19 @@ function buildStylesheet(accent: string): cytoscape.StylesheetJson {
         opacity: 0.15,
       },
     },
+    {
+      selector: 'node.gv-read',
+      style: {
+        'background-image': READ_BADGE,
+        'background-image-containment': 'over',
+        'background-clip': 'none',
+        'background-width': '14px',
+        'background-height': '14px',
+        'background-position-x': '100%',
+        'background-position-y': '0%',
+        'background-repeat': 'no-repeat',
+      },
+    },
   ] as unknown as cytoscape.StylesheetJson
 }
 
@@ -198,12 +230,24 @@ function applyHighlight(cy: cytoscape.Core, ids: Set<number>) {
   })
 }
 
+function applyRead(cy: cytoscape.Core, ids: Set<number>) {
+  cy.batch(() => {
+    cy.nodes('.gv-read').removeClass('gv-read')
+    for (const id of ids) {
+      const node = cy.getElementById(String(id))
+      if (node.nonempty()) node.addClass('gv-read')
+    }
+  })
+}
+
 export default function GraphView({
   eips,
   visibleIds,
+  active,
   selectedId,
   selectionNonce,
   highlightIds,
+  readIds,
   onSelect,
 }: GraphViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -236,10 +280,12 @@ export default function GraphView({
   const onSelectRef = useRef(onSelect)
   const selectedIdRef = useRef(selectedId)
   const highlightIdsRef = useRef(highlightIds)
+  const readIdsRef = useRef(readIds)
   useEffect(() => {
     onSelectRef.current = onSelect
     selectedIdRef.current = selectedId
     highlightIdsRef.current = highlightIds
+    readIdsRef.current = readIds
   })
 
   useEffect(() => {
@@ -353,6 +399,7 @@ export default function GraphView({
     })
     applySelection(cy, selectedIdRef.current)
     applyHighlight(cy, highlightIdsRef.current)
+    applyRead(cy, readIdsRef.current)
     if (visibleIds.size > 0) {
       scheduleLayout(cy, {
         ...LAYOUT_OPTIONS,
@@ -364,9 +411,15 @@ export default function GraphView({
 
   useEffect(() => {
     if (!cy || cy.destroyed()) return
+    // Keep the selection classes in sync even while hidden so the graph looks
+    // right on re-show, but never pan/zoom unless Proposals is the visible
+    // mode: this instance shares selectedId/selectionNonce with the learning
+    // graph, and centering against a display:none (zero-size) viewport would
+    // leave it mis-panned and defeat the preserved-pan design.
     applySelection(cy, selectedId)
     const fromTap = tapSelectRef.current === selectedId
     tapSelectRef.current = null
+    if (!active) return
     if (selectedId === null || fromTap) return
     const node = cy.getElementById(String(selectedId))
     if (node.empty()) return
@@ -377,12 +430,17 @@ export default function GraphView({
       duration: 350,
       easing: 'ease-in-out',
     })
-  }, [cy, selectedId, selectionNonce])
+  }, [cy, active, selectedId, selectionNonce])
 
   useEffect(() => {
     if (!cy || cy.destroyed()) return
     applyHighlight(cy, highlightIds)
   }, [cy, highlightIds])
+
+  useEffect(() => {
+    if (!cy || cy.destroyed()) return
+    applyRead(cy, readIds)
+  }, [cy, readIds])
 
   const handleFit = () => {
     if (cy && !cy.destroyed() && cy.elements().nonempty()) cy.fit(cy.elements(), 40)

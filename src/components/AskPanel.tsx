@@ -4,6 +4,7 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import type { Eip } from '../types'
 import type { AuthorIndex } from '../lib/authors'
+import type { LearningIndex } from '../lib/learning'
 import { answerQuestion, type QaContext } from '../lib/qa'
 import './AskPanel.css'
 
@@ -11,6 +12,7 @@ export interface AskPanelProps {
   eips: Eip[]
   requiredBy: Map<number, number[]>
   authorIndex: AuthorIndex
+  learningIndex: LearningIndex
   onSelect: (id: number) => void
   onSelectAuthor: (key: string) => void
 }
@@ -108,6 +110,7 @@ export default function AskPanel({
   eips,
   requiredBy,
   authorIndex,
+  learningIndex,
   onSelect,
   onSelectAuthor,
 }: AskPanelProps) {
@@ -119,8 +122,8 @@ export default function AskPanel({
   const requestRef = useRef(0)
 
   const ctx: QaContext = useMemo(
-    () => ({ eips, requiredBy, authorIndex }),
-    [eips, requiredBy, authorIndex],
+    () => ({ eips, requiredBy, authorIndex, learningIndex }),
+    [eips, requiredBy, authorIndex, learningIndex],
   )
   const knownIds = useMemo(() => new Set(eips.map((e) => e.id)), [eips])
   const byId = useMemo(() => new Map(eips.map((e) => [e.id, e] as const)), [eips])

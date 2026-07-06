@@ -37,13 +37,36 @@ function sh(cmd) {
   execSync(cmd, { stdio: ['ignore', 'inherit', 'inherit'] })
 }
 
+function shRetry(cmd, tries = 3) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      sh(cmd)
+      return
+    } catch (err) {
+      if (attempt >= tries) throw err
+      console.warn(`git command failed (attempt ${attempt}/${tries}), retrying: ${cmd}`)
+    }
+  }
+}
+
 function syncRepo(repo) {
   const dest = path.join(CACHE_DIR, repo.name)
   fs.rmSync(dest, { recursive: true, force: true })
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   console.log(`Cloning ${repo.url} ...`)
-  sh(`git clone --quiet --depth 1 --filter=blob:none --sparse ${repo.url} "${dest}"`)
-  sh(`git -C "${dest}" sparse-checkout set ${repo.dirs.join(' ')}`)
+  try {
+    // Fast path: blobless partial clone with a sparse checkout of just the
+    // proposal directories. The sparse-checkout triggers a promisor blob fetch
+    // that occasionally fails on a flaky network, so retry it.
+    sh(`git clone --quiet --depth 1 --filter=blob:none --sparse ${repo.url} "${dest}"`)
+    shRetry(`git -C "${dest}" sparse-checkout set ${repo.dirs.join(' ')}`)
+  } catch (err) {
+    // Fall back to a plain depth-1 clone (no lazy blob fetch) if the partial
+    // clone keeps failing. Slower, but reliable.
+    console.warn(`partial clone failed for ${repo.name}; falling back to full depth-1 clone`)
+    fs.rmSync(dest, { recursive: true, force: true })
+    shRetry(`git clone --quiet --depth 1 ${repo.url} "${dest}"`)
+  }
   return dest
 }
 
@@ -169,6 +192,7 @@ function collectDocs(repo, repoDir) {
             ? `https://ercs.ethereum.org/ERCS/erc-${id}`
             : `https://eips.ethereum.org/EIPS/eip-${id}`,
         source,
+        specWords: parsed.content.trim().split(/\s+/).filter(Boolean).length,
         content: parsed.content.trim(),
       })
     }
@@ -177,12 +201,18 @@ function collectDocs(repo, repoDir) {
 }
 
 // When both repos carry the same number, prefer the live document over a
-// "Moved" stub, and the ERCs repo (canonical for ERCs) on ties.
+// "Moved" stub, then the canonically-correct repo: the ERCs repo owns ERC
+// proposals, the EIPs repo owns everything else (Core, Networking, Interface,
+// Meta, Informational). This keeps EIP-1 (Meta) from being mislabeled ERC-1
+// just because the ERCs repo carries a reference copy of it.
 function pickBetter(a, b) {
   const aMoved = a.status === 'Moved'
   const bMoved = b.status === 'Moved'
   if (aMoved !== bMoved) return aMoved ? b : a
-  if (a.source !== b.source) return a.source === 'erc' ? a : b
+  if (a.source !== b.source) {
+    const canonical = a.category === 'ERC' ? 'erc' : 'eip'
+    return a.source === canonical ? a : b
+  }
   return a
 }
 

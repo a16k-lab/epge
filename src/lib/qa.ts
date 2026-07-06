@@ -1,5 +1,6 @@
 import type { Eip, EipCategory, EipStatus } from '../types'
 import type { Author, AuthorIndex } from './authors'
+import type { LearningIndex } from './learning'
 import { ALL_CATEGORIES, ALL_STATUSES } from './graphStyle'
 import {
   authorAnchor,
@@ -12,6 +13,12 @@ import {
   refById,
   typePhrase,
 } from './qa/format'
+import {
+  DIFFICULTY_INTENT,
+  LEARNING_PATH_INTENT,
+  difficultyAnswer,
+  learningPathAnswer,
+} from './qa/learning'
 import { eipsById, resolveAuthors, resolveProposals } from './qa/resolve'
 import { comparisonAnswer, conceptualAnswer, summaryAnswer } from './qa/retrieval'
 import { contentTerms } from './qa/text'
@@ -21,6 +28,8 @@ export interface QaContext {
   /** For each proposal id, the ids of proposals that require it. */
   requiredBy: Map<number, number[]>
   authorIndex: AuthorIndex
+  /** Difficulty scores and reading paths; enables "how hard is X to learn" answers. */
+  learningIndex?: LearningIndex
 }
 
 export interface QaAnswer {
@@ -399,6 +408,21 @@ export async function answerQuestion(question: string, ctx: QaContext): Promise<
   }
   if (proposals.length >= 2 && DEPENDENCIES.test(lower)) {
     return relationAnswer(proposals[0], proposals[1], ctx)
+  }
+  // Learning-tree intents: only when the difficulty index is loaded and the
+  // question both names a proposal and asks about difficulty or a reading
+  // path. These win over the dependency-graph and retrieval branches for
+  // "prerequisites"/"read before" phrasings, but the null guards fall through
+  // to existing behavior when a proposal has no learning info.
+  if (ctx.learningIndex && proposals.length > 0) {
+    if (DIFFICULTY_INTENT.test(lower)) {
+      const answer = difficultyAnswer(proposals[0], ctx)
+      if (answer) return answer
+    }
+    if (LEARNING_PATH_INTENT.test(lower)) {
+      const answer = learningPathAnswer(proposals[0], ctx)
+      if (answer) return answer
+    }
   }
   // Only route to the dependency graph when the question carries no topical
   // terms beyond the relation words themselves; "What does EIP-1559 require

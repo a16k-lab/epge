@@ -6,6 +6,7 @@ import type { Eip } from '../types'
 import { parseAuthorRefs } from '../lib/authors'
 import { CATEGORY_GLYPHS, STATUS_COLORS } from '../lib/graphStyle'
 import { loadSpec } from '../lib/data'
+import { toggleRead, useReadIds } from '../lib/progress'
 import './DetailPanel.css'
 
 export interface DetailPanelProps {
@@ -101,6 +102,9 @@ export default function DetailPanel({
   const byId = useMemo(() => new Map(eips.map((e) => [e.id, e])), [eips])
 
   const authorRefs = useMemo(() => (eip ? parseAuthorRefs(eip.authors) : []), [eip])
+
+  const readIds = useReadIds()
+  const isReadNow = eip ? readIds.has(eip.id) : false
 
   useEffect(() => {
     scrollRef.current?.scrollTo(0, 0)
@@ -228,9 +232,19 @@ export default function DetailPanel({
               : eip.authors}
           </div>
           {eip.description && <p className="dp-description">{eip.description}</p>}
-          <a className="dp-external" href={eip.url} target="_blank" rel="noopener noreferrer">
-            View on {hostnameOf(eip.url)} ↗
-          </a>
+          <div className="dp-actions">
+            <button
+              type="button"
+              className={isReadNow ? 'dp-read-btn is-read' : 'dp-read-btn'}
+              onClick={() => toggleRead(eip.id)}
+              aria-pressed={isReadNow}
+            >
+              {isReadNow ? '✓ Read' : 'Mark as read'}
+            </button>
+            <a className="dp-external" href={eip.url} target="_blank" rel="noopener noreferrer">
+              View on {hostnameOf(eip.url)} ↗
+            </a>
+          </div>
         </header>
 
         {(eip.requires.length > 0 || requiredBy.length > 0) && (

@@ -3,16 +3,27 @@ import type { Eip, EipCategory, EipDataset, EipStatus } from './types'
 import { buildRequiredBy, loadEips, loadedDatasetTimestamp } from './lib/data'
 import { initSearchIndex } from './lib/search'
 import { buildAuthorIndex } from './lib/authors'
+import {
+  ALL_DIFFICULTY_LEVELS,
+  DIFFICULTY_COLORS,
+  DIFFICULTY_LABELS,
+  LEARNING_TRACKS,
+  buildLearningIndex,
+  type DifficultyLevel,
+} from './lib/learning'
 import { ALL_CATEGORIES, ALL_STATUSES } from './lib/graphStyle'
+import { useReadIds } from './lib/progress'
 import GraphView from './components/GraphView'
 import AuthorGraphView from './components/AuthorGraphView'
+import LearnGraphView from './components/LearnGraphView'
 import FilterPanel from './components/FilterPanel'
 import SearchBar from './components/SearchBar'
 import DetailPanel from './components/DetailPanel'
 import AuthorPanel from './components/AuthorPanel'
+import LearnPanel from './components/LearnPanel'
 import AskPanel from './components/AskPanel'
 
-type ViewMode = 'proposals' | 'authors'
+type ViewMode = 'proposals' | 'authors' | 'learn'
 
 const MIN_CONTRIBUTION_CHOICES = [1, 2, 3, 5, 10]
 
@@ -40,6 +51,7 @@ export default function App() {
 
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [selectedAuthorKey, setSelectedAuthorKey] = useState<string | null>(null)
+  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null)
   // Bumped on every selection so re-selecting the same item still re-centers the graph.
   const [selectionNonce, setSelectionNonce] = useState(0)
 
@@ -50,8 +62,15 @@ export default function App() {
   const [hideIsolated, setHideIsolated] = useState(true)
   const [minContributions, setMinContributions] = useState(2)
 
+  const [learnLayout, setLearnLayout] = useState<'difficulty' | 'timeline'>('difficulty')
+  const [activeLevels, setActiveLevels] = useState<Set<DifficultyLevel>>(
+    () => new Set(ALL_DIFFICULTY_LEVELS),
+  )
+
   const [highlightIds, setHighlightIds] = useState<Set<number>>(() => new Set())
   const [highlightAuthorKeys, setHighlightAuthorKeys] = useState<Set<string>>(() => new Set())
+
+  const readIds = useReadIds()
 
   const [panelOpen, setPanelOpen] = useState(true)
   const [panelWidth, setPanelWidth] = useState(storedPanelWidth)
@@ -61,12 +80,14 @@ export default function App() {
   const [rightTab, setRightTab] = useState<'details' | 'ask'>('ask')
   const [dataUpdateReady, setDataUpdateReady] = useState(false)
 
-  // Once the Authors view has been visited it stays mounted (hidden via
-  // display:none), so mode switches keep each graph's layout, pan, and zoom
-  // instead of destroying and re-laying-out the cytoscape instance.
+  // Each secondary graph mounts on first visit and then stays mounted (hidden
+  // via display:none), so mode switches keep each cytoscape instance's layout,
+  // pan, and zoom instead of destroying and re-laying-out.
   const [authorsVisited, setAuthorsVisited] = useState(false)
+  const [learnVisited, setLearnVisited] = useState(false)
   useEffect(() => {
     if (mode === 'authors') setAuthorsVisited(true)
+    if (mode === 'learn') setLearnVisited(true)
   }, [mode])
 
   useEffect(() => {
@@ -85,12 +106,19 @@ export default function App() {
     }
   }, [])
 
+  const eipById = useMemo(
+    () => (eips ? new Map(eips.map((e) => [e.id, e])) : new Map<number, Eip>()),
+    [eips],
+  )
+
   const requiredBy = useMemo(
     () => (eips ? buildRequiredBy(eips) : new Map<number, number[]>()),
     [eips],
   )
 
   const authorIndex = useMemo(() => (eips ? buildAuthorIndex(eips) : null), [eips])
+
+  const learningIndex = useMemo(() => (eips ? buildLearningIndex(eips) : null), [eips])
 
   const visibleIds = useMemo(() => {
     const ids = new Set<number>()
@@ -116,9 +144,32 @@ export default function App() {
     return count
   }, [eips, visibleIds])
 
+  // Proposals that participate in the requires graph: the candidate nodes for
+  // the learning tree (isolated proposals have no prerequisite structure).
+  const learnConnectedIds = useMemo(() => {
+    const ids = new Set<number>()
+    if (!eips) return ids
+    for (const eip of eips) {
+      if (eip.requires.some((r) => eipById.has(r) && r !== eip.id) || requiredBy.has(eip.id)) {
+        ids.add(eip.id)
+      }
+    }
+    return ids
+  }, [eips, eipById, requiredBy])
+
+  const levelCounts = useMemo(() => {
+    const counts = new Map<DifficultyLevel, number>()
+    if (!learningIndex) return counts
+    for (const id of learnConnectedIds) {
+      const level = learningIndex.byId.get(id)?.level
+      if (level) counts.set(level, (counts.get(level) ?? 0) + 1)
+    }
+    return counts
+  }, [learningIndex, learnConnectedIds])
+
   const selected = useMemo(
-    () => (eips && selectedId !== null ? (eips.find((e) => e.id === selectedId) ?? null) : null),
-    [eips, selectedId],
+    () => (eips && selectedId !== null ? (eipById.get(selectedId) ?? null) : null),
+    [eips, selectedId, eipById],
   )
 
   const selectedAuthor = useMemo(
@@ -129,6 +180,11 @@ export default function App() {
     [authorIndex, selectedAuthorKey],
   )
 
+  const selectedTrack = useMemo(
+    () => (selectedTrackId ? (LEARNING_TRACKS.find((t) => t.id === selectedTrackId) ?? null) : null),
+    [selectedTrackId],
+  )
+
   const visibleAuthors = useMemo(
     () =>
       authorIndex
@@ -137,19 +193,42 @@ export default function App() {
     [authorIndex, minContributions],
   )
 
-  // Selections that originate from a canvas tap must not reopen a deliberately
-  // collapsed panel or steal the Ask tab; search- and link-driven selections
-  // still force the details panel open.
+  // Reading path shown on the tree and in the learn panel: a track's curated
+  // steps when a track is active, otherwise the computed prerequisites-first
+  // order ending at the focused proposal.
+  const learnPath = useMemo(() => {
+    if (!learningIndex) return []
+    if (selectedTrack) return selectedTrack.steps.filter((id) => eipById.has(id))
+    if (selectedId !== null && eipById.has(selectedId)) return learningIndex.pathTo(selectedId)
+    return []
+  }, [learningIndex, selectedTrack, selectedId, eipById])
+
   const handleSelectProposal = (id: number | null, origin?: 'tap') => {
     setSelectedId(id)
     setSelectionNonce((n) => n + 1)
     if (id !== null) {
-      setMode('proposals')
+      // Stay in the learning view when a selection happens there; only jump to
+      // the proposals graph when the selection came from another domain.
+      if (mode !== 'learn') setMode('proposals')
+      // A manual node/step selection clears any active guided track; tracks are
+      // (re)activated only through handleSelectTrack.
+      setSelectedTrackId(null)
       if (origin !== 'tap') {
         setRightTab('details')
         setPanelOpen(true)
       }
     }
+  }
+
+  // Opens the actual proposal in the spec reader (Proposals mode, Details tab),
+  // e.g. from a step in a learning path: "go into the proposal itself".
+  const openProposalSpec = (id: number) => {
+    setSelectedId(id)
+    setSelectionNonce((n) => n + 1)
+    setSelectedTrackId(null)
+    setMode('proposals')
+    setRightTab('details')
+    setPanelOpen(true)
   }
 
   const handleSelectAuthor = (key: string | null, origin?: 'tap') => {
@@ -162,6 +241,20 @@ export default function App() {
         setPanelOpen(true)
       }
     }
+  }
+
+  const handleSelectTrack = (trackId: string) => {
+    const track = LEARNING_TRACKS.find((t) => t.id === trackId)
+    if (!track) return
+    const steps = track.steps.filter((id) => eipById.has(id))
+    setSelectedTrackId(trackId)
+    setSelectedId(steps.length > 0 ? steps[steps.length - 1] : null)
+    setSelectionNonce((n) => n + 1)
+    setMode('learn')
+    setLearnVisited(true)
+    setRightTab('details')
+    setPanelOpen(true)
+    handleHighlight(steps)
   }
 
   const handleHighlight = (ids: number[]) => {
@@ -177,6 +270,15 @@ export default function App() {
     setHighlightAuthorKeys((prev) => {
       if (prev.size === keys.length && keys.every((key) => prev.has(key))) return prev
       return new Set(keys)
+    })
+  }
+
+  const toggleLevel = (level: DifficultyLevel) => {
+    setActiveLevels((prev) => {
+      const next = new Set(prev)
+      if (next.has(level)) next.delete(level)
+      else next.add(level)
+      return next
     })
   }
 
@@ -260,7 +362,7 @@ export default function App() {
     )
   }
 
-  if (!eips || !authorIndex) {
+  if (!eips || !authorIndex || !learningIndex) {
     return (
       <div className="app-message">
         <h1>EPGE</h1>
@@ -269,8 +371,21 @@ export default function App() {
     )
   }
 
-  const detailsAvailable = mode === 'proposals' ? selected !== null : selectedAuthor !== null
+  const detailsAvailable =
+    mode === 'proposals'
+      ? selected !== null
+      : mode === 'authors'
+        ? selectedAuthor !== null
+        : selected !== null || selectedTrack !== null
   const effectiveTab = rightTab === 'details' && !detailsAvailable ? 'ask' : rightTab
+  const detailsLabel = mode === 'authors' ? 'Author' : mode === 'learn' ? 'Path' : 'Details'
+
+  const stats =
+    mode === 'proposals'
+      ? `${eips.length} proposals · ${visibleIds.size} shown · ${edgeCount} relations`
+      : mode === 'authors'
+        ? `${authorIndex.authors.length} contributors · ${visibleAuthors.length} shown`
+        : `${learnConnectedIds.size} learnable proposals · sorted by ${learnLayout}`
 
   return (
     <div className="app-shell">
@@ -294,10 +409,17 @@ export default function App() {
           >
             Authors
           </button>
+          <button
+            type="button"
+            className={mode === 'learn' ? 'mode-btn active' : 'mode-btn'}
+            onClick={() => setMode('learn')}
+          >
+            Learn
+          </button>
         </div>
         <div className="app-search">
           <SearchBar
-            mode={mode}
+            mode={mode === 'learn' ? 'proposals' : mode}
             eips={eips}
             authors={authorIndex.authors}
             onHighlight={handleHighlight}
@@ -317,14 +439,12 @@ export default function App() {
               New proposals available · Reload
             </button>
           )}
-          {mode === 'proposals'
-            ? `${eips.length} proposals · ${visibleIds.size} shown · ${edgeCount} relations`
-            : `${authorIndex.authors.length} contributors · ${visibleAuthors.length} shown`}
+          {stats}
         </div>
       </header>
       <div className="app-body">
         <aside className="app-sidebar">
-          {mode === 'proposals' ? (
+          {mode === 'proposals' && (
             <FilterPanel
               eips={eips}
               activeStatuses={activeStatuses}
@@ -334,7 +454,8 @@ export default function App() {
               onCategoriesChange={setActiveCategories}
               onHideIsolatedChange={setHideIsolated}
             />
-          ) : (
+          )}
+          {mode === 'authors' && (
             <div className="author-controls">
               <h3 className="author-controls-head">Contributors</h3>
               <p className="author-controls-text">
@@ -374,6 +495,73 @@ export default function App() {
               </ul>
             </div>
           )}
+          {mode === 'learn' && (
+            <div className="learn-controls">
+              <h3 className="learn-controls-head">Learning tree</h3>
+              <p className="learn-controls-text">
+                Proposals arranged by prerequisites, top to bottom. Colored by how hard they are to
+                learn. Pick any node to see a prerequisites-first reading path.
+              </p>
+              <div className="learn-arrange">
+                <span className="learn-arrange-label">Arrange by</span>
+                <div className="learn-seg">
+                  <button
+                    type="button"
+                    className={learnLayout === 'difficulty' ? 'learn-seg-btn active' : 'learn-seg-btn'}
+                    onClick={() => setLearnLayout('difficulty')}
+                  >
+                    Difficulty
+                  </button>
+                  <button
+                    type="button"
+                    className={learnLayout === 'timeline' ? 'learn-seg-btn active' : 'learn-seg-btn'}
+                    onClick={() => setLearnLayout('timeline')}
+                  >
+                    Timeline
+                  </button>
+                </div>
+              </div>
+              <h3 className="learn-controls-head">Difficulty</h3>
+              <ul className="learn-level-list">
+                {ALL_DIFFICULTY_LEVELS.filter((level) => (levelCounts.get(level) ?? 0) > 0).map(
+                  (level) => (
+                    <li key={level}>
+                      <label className="learn-level-row">
+                        <input
+                          type="checkbox"
+                          checked={activeLevels.has(level)}
+                          onChange={() => toggleLevel(level)}
+                        />
+                        <span
+                          className="learn-level-dot"
+                          style={{ background: DIFFICULTY_COLORS[level] }}
+                        />
+                        <span className="learn-level-name">{DIFFICULTY_LABELS[level]}</span>
+                        <span className="learn-level-count">{levelCounts.get(level)}</span>
+                      </label>
+                    </li>
+                  ),
+                )}
+              </ul>
+              <h3 className="learn-controls-head">Guided tracks</h3>
+              <ul className="learn-track-list">
+                {LEARNING_TRACKS.map((track) => (
+                  <li key={track.id}>
+                    <button
+                      type="button"
+                      className={
+                        track.id === selectedTrackId ? 'learn-track-btn active' : 'learn-track-btn'
+                      }
+                      onClick={() => handleSelectTrack(track.id)}
+                    >
+                      <span className="learn-track-title">{track.title}</span>
+                      <span className="learn-track-desc">{track.description}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </aside>
         <main className="app-graph">
           <div
@@ -383,9 +571,11 @@ export default function App() {
             <GraphView
               eips={eips}
               visibleIds={visibleIds}
+              active={mode === 'proposals'}
               selectedId={selectedId}
               selectionNonce={selectionNonce}
               highlightIds={highlightIds}
+              readIds={readIds}
               onSelect={handleSelectProposal}
             />
           </div>
@@ -401,6 +591,24 @@ export default function App() {
                 selectionNonce={selectionNonce}
                 highlightKeys={highlightAuthorKeys}
                 onSelect={handleSelectAuthor}
+              />
+            </div>
+          )}
+          {learnVisited && (
+            <div className="graph-slot" style={mode === 'learn' ? undefined : { display: 'none' }}>
+              <LearnGraphView
+                eips={eips}
+                learningIndex={learningIndex}
+                connectedIds={learnConnectedIds}
+                activeLevels={activeLevels}
+                layout={learnLayout}
+                active={mode === 'learn'}
+                selectedId={selectedId}
+                selectionNonce={selectionNonce}
+                highlightIds={highlightIds}
+                readIds={readIds}
+                pathIds={learnPath}
+                onSelect={handleSelectProposal}
               />
             </div>
           )}
@@ -445,7 +653,7 @@ export default function App() {
                 className={effectiveTab === 'details' ? 'tab active' : 'tab'}
                 onClick={() => setRightTab('details')}
               >
-                {mode === 'proposals' ? 'Details' : 'Author'}
+                {detailsLabel}
               </button>
             )}
             <button
@@ -460,23 +668,34 @@ export default function App() {
             className="tab-content"
             style={effectiveTab === 'details' ? undefined : { display: 'none' }}
           >
-            {mode === 'proposals'
-              ? selected && (
-                  <DetailPanel
-                    eip={selected}
-                    eips={eips}
-                    requiredBy={requiredBy.get(selected.id) ?? []}
-                    onSelect={handleSelectProposal}
-                    onSelectAuthor={handleSelectAuthor}
-                  />
-                )
-              : selectedAuthor && (
-                  <AuthorPanel
-                    author={selectedAuthor}
-                    eips={eips}
-                    onSelectProposal={handleSelectProposal}
-                  />
-                )}
+            {mode === 'proposals' &&
+              selected && (
+                <DetailPanel
+                  eip={selected}
+                  eips={eips}
+                  requiredBy={requiredBy.get(selected.id) ?? []}
+                  onSelect={handleSelectProposal}
+                  onSelectAuthor={handleSelectAuthor}
+                />
+              )}
+            {mode === 'authors' &&
+              selectedAuthor && (
+                <AuthorPanel
+                  author={selectedAuthor}
+                  eips={eips}
+                  onSelectProposal={handleSelectProposal}
+                />
+              )}
+            {mode === 'learn' && (selected || selectedTrack) && (
+              <LearnPanel
+                eip={selected}
+                eips={eips}
+                learningIndex={learningIndex}
+                path={learnPath}
+                track={selectedTrack}
+                onOpenProposal={openProposalSpec}
+              />
+            )}
           </div>
           <div
             className="tab-content"
@@ -486,6 +705,7 @@ export default function App() {
               eips={eips}
               requiredBy={requiredBy}
               authorIndex={authorIndex}
+              learningIndex={learningIndex}
               onSelect={handleSelectProposal}
               onSelectAuthor={handleSelectAuthor}
             />

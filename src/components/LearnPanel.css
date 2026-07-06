@@ -1,0 +1,514 @@
+.lp {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Empty state */
+
+.lp-empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-dim);
+  padding: 24px;
+  gap: 4px;
+}
+
+.lp-empty-glyph {
+  font-size: 28px;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.lp-empty h2 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.lp-empty p {
+  margin: 0;
+  max-width: 280px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Header */
+
+.lp-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lp-designation {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  color: var(--accent);
+}
+
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lp-diff-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lp-title {
+  margin: 10px 0 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.lp-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.lp-track-desc {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.lp-goal-line {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lp-goal-designation {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Sections */
+
+.lp-section {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lp-section:last-child {
+  border-bottom: none;
+  padding-bottom: 24px;
+}
+
+.lp-section-head {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.lp-explainer {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+/* Difficulty factor chips */
+
+.lp-factors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lp-factor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 4px 2px 10px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.lp-factor-label {
+  color: var(--text-dim);
+}
+
+.lp-factor-value {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Background knowledge */
+
+.lp-knowledge {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.lp-knowledge li::marker {
+  color: var(--accent);
+}
+
+/* Foundational note */
+
+.lp-note {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* Goal actions: open the actual proposal, or mark it read */
+
+.lp-goal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lp-open-btn {
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lp-open-btn:hover {
+  filter: brightness(1.1);
+}
+
+.lp-read-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lp-read-btn:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.lp-read-btn.is-read {
+  color: #0b0e14;
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+}
+
+/* Path progress */
+
+.lp-progress {
+  margin-bottom: 10px;
+}
+
+.lp-progress-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  overflow: hidden;
+}
+
+.lp-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #2dd4bf;
+  transition: width 0.2s ease;
+}
+
+.lp-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.lp-progress-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-progress-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.lp-progress-btn:hover {
+  text-decoration: underline;
+}
+
+/* Reading path */
+
+.lp-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lp-step {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+
+/* The rail: a vertical line joining the numbered badges, drawn behind them so
+   the list reads as one top-to-bottom sequence. */
+.lp-step::before {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.lp-step:first-child::before {
+  top: 18px;
+}
+
+.lp-step:last-child::before {
+  bottom: auto;
+  height: 18px;
+}
+
+.lp-step-check {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 8px;
+  cursor: pointer;
+}
+
+.lp-step-check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.lp-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-step-check:hover .lp-step-num {
+  border-color: var(--text-dim);
+}
+
+.lp-step-check input:focus-visible + .lp-step-num {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.lp-step-read .lp-step-num {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #0b0e14;
+}
+
+.lp-step-btn {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 8px 8px 2px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lp-step-btn:hover {
+  background: var(--bg-raised);
+}
+
+.lp-step-read .lp-step-title,
+.lp-step-read .lp-step-designation {
+  opacity: 0.55;
+}
+
+.lp-step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lp-step-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lp-step-designation {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.lp-step-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+
+.lp-step-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.lp-step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lp-step-diff {
+  color: var(--text-dim);
+}
+
+.lp-step-status::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--border);
+}
+
+.lp-step-open {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.lp-step-btn:hover .lp-step-open {
+  opacity: 1;
+}
+
+.lp-step-goal-tag {
+  flex-shrink: 0;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* The final step (the goal) is highlighted so the destination stands out. */
+.lp-step-goal .lp-step-btn {
+  background: var(--accent-soft);
+}
+
+.lp-step-goal .lp-step-btn:hover {
+  background: var(--accent-soft);
+  filter: brightness(1.15);
+}
+
+.lp-step-goal .lp-step-num {
+  border-color: var(--accent);
+}

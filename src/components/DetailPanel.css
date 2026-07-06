@@ -134,9 +134,37 @@
   color: var(--text);
 }
 
+.dp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.dp-read-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dp-read-btn:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.dp-read-btn.is-read {
+  color: #0b0e14;
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+}
+
 .dp-external {
-  display: inline-block;
-  margin-top: 8px;
   font-size: 12px;
   color: var(--accent);
   text-decoration: none;

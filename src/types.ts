@@ -35,6 +35,8 @@ export interface Eip {
   /** Canonical page on eips.ethereum.org or ercs.ethereum.org. */
   url: string
   source: 'eip' | 'erc'
+  /** Word count of the spec body; one input to the learning difficulty score. */
+  specWords?: number
 }
 
 export interface EipDataset {
