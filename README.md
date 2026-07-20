@@ -52,3 +52,7 @@ The output is a fully static site: `dist/` plus the generated `public/data` and 
 ---
 
 Built by a16k labs.
+
+## License
+
+[Apache-2.0](LICENSE).
