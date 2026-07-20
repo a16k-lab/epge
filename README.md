@@ -1,4 +1,10 @@
 # EPGE - Ethereum Proposal Graph Explorer
+<p class="a16k-lockup" >
+  <a href="https://github.com/a16k-lab">
+    <img src="https://github.com/a16k-lab/.github/blob/main/profile/assets/a16k-logo-512.png?raw=true" width="28" height="28" alt="a16k-lab logo" align="center">
+    Built by <strong>@a16k-lab</strong>
+  </a>
+</p>
 
 An interactive graph explorer for Ethereum Improvement Proposals (EIPs and ERCs).
 
