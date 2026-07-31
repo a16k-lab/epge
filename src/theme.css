@@ -59,9 +59,25 @@ pre {
 
 .app-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   white-space: nowrap;
+}
+
+.app-header-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(26, 209, 185, 0.35);
+  box-shadow: 0 0 8px rgba(26, 209, 185, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-header-logo:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 12px rgba(26, 209, 185, 0.5);
 }
 
 .app-title h1 {
@@ -604,6 +620,16 @@ textarea:focus {
   color: var(--text-dim);
   text-align: center;
   padding: 24px;
+}
+
+.app-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 6px;
+  border: 1.5px solid rgba(26, 209, 185, 0.4);
+  box-shadow: 0 0 16px rgba(26, 209, 185, 0.4);
 }
 
 .app-message h1 {

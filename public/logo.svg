@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <g stroke="#1ad1b9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top to Left, Right, Center -->
+    <line x1="50" y1="15" x2="18" y2="55" />
+    <line x1="50" y1="15" x2="82" y2="55" />
+    <line x1="50" y1="15" x2="50" y2="48" />
+
+    <!-- Equator Left to Right -->
+    <line x1="18" y1="55" x2="82" y2="55" />
+
+    <!-- Center to Left, Right -->
+    <line x1="50" y1="48" x2="18" y2="55" />
+    <line x1="50" y1="48" x2="82" y2="55" />
+
+    <!-- Bottom to Left, Right -->
+    <line x1="50" y1="88" x2="18" y2="55" />
+    <line x1="50" y1="88" x2="82" y2="55" />
+  </g>
+
+  <!-- Nodes -->
+  <circle cx="50" cy="15" r="4" fill="#1ad1b9" />
+  <circle cx="50" cy="48" r="4" fill="#1ad1b9" />
+  <circle cx="18" cy="55" r="4" fill="#1ad1b9" />
+  <circle cx="82" cy="55" r="4" fill="#1ad1b9" />
+</svg>

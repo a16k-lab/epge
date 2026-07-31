@@ -357,6 +357,7 @@ export default function App() {
   if (loadError) {
     return (
       <div className="app-message">
+        <img src="/logo.png" alt="EPGE Logo" className="app-logo" />
         <h1>EPGE</h1>
         <p className="app-message-error">{loadError}</p>
         <p>
@@ -369,6 +370,7 @@ export default function App() {
   if (!eips || !authorIndex || !learningIndex) {
     return (
       <div className="app-message">
+        <img src="/logo.png" alt="EPGE Logo" className="app-logo" />
         <h1>EPGE</h1>
         <p>Loading proposals...</p>
       </div>
@@ -395,6 +397,7 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="app-title">
+          <img src="/logo.png" alt="EPGE Logo" className="app-header-logo" />
           <h1>EPGE</h1>
           <span className="app-subtitle">Ethereum Proposal Graph Explorer</span>
         </div>
